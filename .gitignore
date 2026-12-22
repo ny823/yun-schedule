@@ -1,0 +1,34 @@
+# 依赖
+node_modules/
+
+# 构建产物
+client/dist/
+desktop/app/
+desktop/release/
+client/android/app/build/
+client/android/build/
+client/android/.gradle/
+client/android/app/src/main/assets/
+build/
+
+# 本地数据
+server/data/
+*.db
+*.db-wal
+*.db-shm
+
+# 安装包与密钥（敏感，勿提交）
+release/
+*.apk
+*.exe
+yunrc-release.keystore
+*.keystore
+*.jks
+
+# 预览截图
+previews/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+*.log

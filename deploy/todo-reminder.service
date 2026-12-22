@@ -1,0 +1,17 @@
+[Unit]
+Description=Todo Reminder API (yunricheng)
+After=network.target
+
+[Service]
+Type=simple
+User=todoapp
+WorkingDirectory=/opt/todo-reminder/server
+EnvironmentFile=/etc/todo-reminder/app.env
+Environment=NODE_ENV=production
+ExecStart=/opt/node/bin/node src/index.js
+Restart=always
+RestartSec=3
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,52 @@
+{
+  "name": "yunricheng-desktop",
+  "productName": "云日程",
+  "version": "1.2.0",
+  "private": true,
+  "description": "多端同步的待办与日程提醒",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:app": "node copy-app.mjs",
+    "dist": "npm run build:app && electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.yunrc.todo",
+    "productName": "云日程",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.png",
+      "app/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "云日程"
+    },
+    "artifactName": "YunSchedule-Setup-${version}.${ext}"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  }
+}
