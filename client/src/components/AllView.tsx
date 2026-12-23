@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import type { Todo } from '../types';
 import { dateLabel, startOfDay } from '../time';
+import { hasAnyOccurrence, occurrencesOf } from '../occurrences';
 import TodoItem from './TodoItem';
 import { ListTodo } from 'lucide-react';
 
 interface Props {
   todos: Todo[];
   onToggle: (t: Todo) => void;
+  onToggleTime: (t: Todo, ts: number) => void;
   onEdit: (t: Todo) => void;
   onDelete: (t: Todo) => void;
 }
@@ -19,43 +21,60 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'done', label: '已完成' },
 ];
 
+interface Row {
+  todo: Todo;
+  ts: number;
+}
+
 interface Group {
   key: number | 'nodate';
   label: string;
-  items: Todo[];
+  rows: Row[];
 }
 
-export default function AllView({ todos, onToggle, onEdit, onDelete }: Props) {
+export default function AllView({ todos, onToggle, onToggleTime, onEdit, onDelete }: Props) {
   const [tab, setTab] = useState<Tab>('all');
 
   const groups = useMemo(() => {
-    const filtered =
-      tab === 'all' ? todos : tab === 'active' ? todos.filter((t) => !t.completed) : todos.filter((t) => t.completed);
-    const map = new Map<number | 'nodate', Todo[]>();
-    for (const t of filtered) {
-      const key = t.dueAt == null ? 'nodate' : startOfDay(t.dueAt);
-      const list = map.get(key) || [];
-      list.push(t);
-      map.set(key, list);
+    const map = new Map<number | 'nodate', Row[]>();
+    for (const t of todos) {
+      const occs = occurrencesOf(t);
+      if (occs.length === 0) {
+        if (tab === 'done' ? t.completed : tab === 'active' ? !t.completed : true) {
+          const list = map.get('nodate') || [];
+          list.push({ todo: t, ts: 0 });
+          map.set('nodate', list);
+        }
+        continue;
+      }
+      for (const o of occs) {
+        if (tab === 'active' && o.done) continue;
+        if (tab === 'done' && !o.done) continue;
+        const key = startOfDay(o.ts);
+        const list = map.get(key) || [];
+        list.push({ todo: t, ts: o.ts });
+        map.set(key, list);
+      }
     }
     const result: Group[] = [];
     const nodate = map.get('nodate');
-    if (nodate) result.push({ key: 'nodate', label: '未安排日期', items: nodate });
+    if (nodate) result.push({ key: 'nodate', label: '未安排日期', rows: nodate });
     const days = [...map.keys()].filter((k): k is number => k !== 'nodate').sort((a, b) => a - b);
     for (const d of days) {
-      result.push({ key: d, label: dateLabel(d), items: map.get(d) || [] });
+      result.push({ key: d, label: dateLabel(d), rows: map.get(d) || [] });
     }
     return result;
   }, [todos, tab]);
 
-  const counts = useMemo(
-    () => ({
-      all: todos.length,
-      active: todos.filter((t) => !t.completed).length,
-      done: todos.filter((t) => t.completed).length,
-    }),
-    [todos],
-  );
+  const counts = useMemo(() => {
+    const occs = todos.flatMap((t) => occurrencesOf(t));
+    const nodate = todos.filter((t) => !hasAnyOccurrence(t));
+    return {
+      all: occs.length + nodate.length,
+      active: occs.filter((o) => !o.done).length + nodate.filter((t) => !t.completed).length,
+      done: occs.filter((o) => o.done).length + nodate.filter((t) => t.completed).length,
+    };
+  }, [todos]);
 
   return (
     <div className="all-view">
@@ -83,11 +102,19 @@ export default function AllView({ todos, onToggle, onEdit, onDelete }: Props) {
         groups.map((g) => (
           <section className="section" key={g.key}>
             <h2 className="section-title">
-              {g.label} <span className="count-badge">{g.items.length}</span>
+              {g.label} <span className="count-badge">{g.rows.length}</span>
             </h2>
             <div className="list">
-              {g.items.map((t) => (
-                <TodoItem key={t.id} todo={t} onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} />
+              {g.rows.map((r) => (
+                <TodoItem
+                  key={`${g.key}-${r.todo.id}-${r.ts}`}
+                  todo={r.todo}
+                  onToggle={onToggle}
+                  onToggleTime={onToggleTime}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                  occurrenceTs={r.ts || undefined}
+                />
               ))}
             </div>
           </section>

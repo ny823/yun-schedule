@@ -41,3 +41,13 @@ export function toTimeInput(ts: number): string {
 export function monthTitle(year: number, month: number): string {
   return `${year}年${month + 1}月`;
 }
+
+export function fmtOccurrence(ts: number): string {
+  const diff = Math.round((startOfDay(ts) - startOfDay(Date.now())) / 86400000);
+  const d = new Date(ts);
+  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if (diff === 0) return `今天 ${hm}`;
+  if (diff === 1) return `明天 ${hm}`;
+  if (diff === -1) return `昨天 ${hm}`;
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${hm}`;
+}

@@ -1,18 +1,20 @@
 import { useMemo, useState } from 'react';
 import type { Todo } from '../types';
 import { dateLabel, monthTitle, startOfDay, WEEKDAYS } from '../time';
+import { occurrencesOf } from '../occurrences';
 import TodoItem from './TodoItem';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 
 interface Props {
   todos: Todo[];
   onToggle: (t: Todo) => void;
+  onToggleTime: (t: Todo, ts: number) => void;
   onEdit: (t: Todo) => void;
   onDelete: (t: Todo) => void;
   onAdd: (ts?: number) => void;
 }
 
-export default function CalendarView({ todos, onToggle, onEdit, onDelete, onAdd }: Props) {
+export default function CalendarView({ todos, onToggle, onToggleTime, onEdit, onDelete, onAdd }: Props) {
   const todayStart = startOfDay(Date.now());
   const nowD = new Date();
   const [cursor, setCursor] = useState({ y: nowD.getFullYear(), m: nowD.getMonth() });
@@ -28,19 +30,19 @@ export default function CalendarView({ todos, onToggle, onEdit, onDelete, onAdd 
   const byDay = useMemo(() => {
     const map = new Map<number, Todo[]>();
     for (const t of todos) {
-      if (t.dueAt == null) continue;
-      const key = startOfDay(t.dueAt);
-      const list = map.get(key) || [];
-      list.push(t);
-      map.set(key, list);
+      for (const o of occurrencesOf(t)) {
+        const key = startOfDay(o.ts);
+        const list = map.get(key) || [];
+        if (!list.includes(t)) list.push(t);
+        map.set(key, list);
+      }
     }
     return map;
   }, [todos]);
 
-  const dayTodos = useMemo(
-    () => (byDay.get(selected) || []).slice().sort((a, b) => (a.dueAt ?? 0) - (b.dueAt ?? 0)),
-    [byDay, selected],
-  );
+  const dayTodos = useMemo(() => (byDay.get(selected) || []).slice(), [byDay, selected]);
+
+  const dayOcc = (t: Todo) => occurrencesOf(t).filter((o) => startOfDay(o.ts) === selected);
 
   const move = (delta: number) => {
     setCursor((c) => {
@@ -89,8 +91,9 @@ export default function CalendarView({ todos, onToggle, onEdit, onDelete, onAdd 
           const inMonth = d.getMonth() === cursor.m;
           const isToday = ts === todayStart;
           const isSelected = ts === selected;
-          const hasActive = dayTodos.some((t) => !t.completed);
-          const allDone = dayTodos.length > 0 && dayTodos.every((t) => t.completed);
+          const occs = dayTodos.flatMap((t) => occurrencesOf(t).filter((o) => startOfDay(o.ts) === ts));
+          const hasActive = occs.some((o) => !o.done);
+          const allDone = occs.length > 0 && occs.every((o) => o.done);
           const classes = [
             'cal-cell',
             inMonth ? '' : 'other-month',
@@ -133,7 +136,15 @@ export default function CalendarView({ todos, onToggle, onEdit, onDelete, onAdd 
         ) : (
           <div className="list">
             {dayTodos.map((t) => (
-              <TodoItem key={t.id} todo={t} onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} />
+              <TodoItem
+                key={t.id}
+                todo={t}
+                onToggle={onToggle}
+                onToggleTime={onToggleTime}
+                onEdit={onEdit}
+                onDelete={onDelete}
+                occurrenceTs={dayOcc(t)[0]?.ts}
+              />
             ))}
           </div>
         )}

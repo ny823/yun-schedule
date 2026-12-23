@@ -1,4 +1,5 @@
 import type { RepeatType, Todo } from '../types';
+import { fmtOccurrence } from '../time';
 import { Bell, Pencil, Repeat, Trash2 } from 'lucide-react';
 
 const REPEAT_LABEL: Record<RepeatType, string> = {
@@ -12,13 +13,18 @@ const REPEAT_LABEL: Record<RepeatType, string> = {
 interface Props {
   todo: Todo;
   onToggle: (t: Todo) => void;
+  onToggleTime: (t: Todo, ts: number) => void;
   onEdit: (t: Todo) => void;
   onDelete: (t: Todo) => void;
+  occurrenceTs?: number;
 }
 
-export default function TodoItem({ todo, onToggle, onEdit, onDelete }: Props) {
+export default function TodoItem({ todo, onToggle, onToggleTime, onEdit, onDelete, occurrenceTs }: Props) {
   const remindLabel =
     todo.remindMinutes >= 60 ? `提前${todo.remindMinutes / 60}小时` : `提前${todo.remindMinutes}分钟`;
+
+  const hasMulti = todo.extraTimes.length > 0;
+
   return (
     <div className={`todo-item ${todo.completed ? 'done' : ''} p-${todo.priority}`}>
       <button
@@ -29,6 +35,29 @@ export default function TodoItem({ todo, onToggle, onEdit, onDelete }: Props) {
       <div className="todo-body" onClick={() => onEdit(todo)}>
         <div className="todo-title">{todo.title}</div>
         {todo.note && <div className="todo-note">{todo.note}</div>}
+        {hasMulti && (
+          <div className="time-chips" onClick={(e) => e.stopPropagation()}>
+            {todo.dueAt != null && (
+              <button
+                className={`time-chip ${todo.completed ? 'done' : ''} ${
+                  occurrenceTs === todo.dueAt ? 'cur' : ''
+                }`}
+                onClick={() => onToggleTime(todo, todo.dueAt as number)}
+              >
+                {fmtOccurrence(todo.dueAt)}
+              </button>
+            )}
+            {todo.extraTimes.map((e) => (
+              <button
+                key={e.t}
+                className={`time-chip ${e.done ? 'done' : ''} ${occurrenceTs === e.t ? 'cur' : ''}`}
+                onClick={() => onToggleTime(todo, e.t)}
+              >
+                {fmtOccurrence(e.t)}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="todo-meta">
           {todo.dueAt != null && todo.remindMinutes > 0 && (
             <span className="chip">

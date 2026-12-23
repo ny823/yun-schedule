@@ -11,8 +11,14 @@ export interface Todo {
   priority: Priority;
   completed: boolean;
   completedAt: number | null;
+  extraTimes: ExtraTime[];
   createdAt: number;
   updatedAt: number;
+}
+
+export interface ExtraTime {
+  t: number;
+  done: boolean;
 }
 
 export interface TodoInput {
@@ -22,6 +28,7 @@ export interface TodoInput {
   remindMinutes: number;
   repeat: RepeatType;
   priority: Priority;
+  extraTimes?: number[];
 }
 
 export interface User {

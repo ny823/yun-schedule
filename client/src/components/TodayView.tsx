@@ -1,48 +1,60 @@
 import { useMemo } from 'react';
 import type { Todo } from '../types';
 import { fmtDateFull, fmtTime, startOfDay } from '../time';
+import { hasAnyOccurrence, occurrencesOf } from '../occurrences';
 import TodoItem from './TodoItem';
 import { CalendarX2, Plus } from 'lucide-react';
 
 interface Props {
   todos: Todo[];
   onToggle: (t: Todo) => void;
+  onToggleTime: (t: Todo, ts: number) => void;
   onEdit: (t: Todo) => void;
   onDelete: (t: Todo) => void;
   onAdd: (ts?: number) => void;
 }
 
-export default function TodayView({ todos, onToggle, onEdit, onDelete, onAdd }: Props) {
+interface Row {
+  todo: Todo;
+  ts: number;
+}
+
+export default function TodayView({ todos, onToggle, onToggleTime, onEdit, onDelete, onAdd }: Props) {
   const now = Date.now();
   const dayStart = startOfDay(now);
   const dayEnd = dayStart + 86400000;
 
-  const todayAll = useMemo(
-    () =>
-      todos
-        .filter((t) => t.dueAt != null && t.dueAt >= dayStart && t.dueAt < dayEnd)
-        .sort((a, b) => (a.dueAt ?? 0) - (b.dueAt ?? 0) || a.id - b.id),
-    [todos, dayStart, dayEnd],
-  );
-  const today = useMemo(() => todayAll.filter((t) => !t.completed), [todayAll]);
-  const overdue = useMemo(
-    () =>
-      todos
-        .filter((t) => !t.completed && t.dueAt != null && t.dueAt < dayStart)
-        .sort((a, b) => (a.dueAt ?? 0) - (b.dueAt ?? 0)),
-    [todos, dayStart],
-  );
-  const noDate = useMemo(() => todos.filter((t) => !t.completed && t.dueAt == null), [todos]);
-  const doneToday = useMemo(
-    () => todayAll.filter((t) => t.completed).sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0)),
-    [todayAll],
+  const rowsToday = useMemo(() => {
+    const rows: (Row & { done: boolean })[] = [];
+    for (const t of todos) {
+      for (const o of occurrencesOf(t)) {
+        if (o.ts >= dayStart && o.ts < dayEnd) rows.push({ todo: t, ts: o.ts, done: o.done });
+      }
+    }
+    return rows.sort((a, b) => a.ts - b.ts || a.todo.id - b.todo.id);
+  }, [todos, dayStart, dayEnd]);
+
+  const rowsOverdue = useMemo(() => {
+    const rows: Row[] = [];
+    for (const t of todos) {
+      for (const o of occurrencesOf(t)) {
+        if (!o.done && o.ts < dayStart) rows.push({ todo: t, ts: o.ts });
+      }
+    }
+    return rows.sort((a, b) => a.ts - b.ts);
+  }, [todos, dayStart]);
+
+  const noDate = useMemo(
+    () => todos.filter((t) => !t.completed && !hasAnyOccurrence(t)),
+    [todos],
   );
 
-  const total = todayAll.length;
-  const done = doneToday.length;
+  const doneRows = rowsToday.filter((r) => r.done);
+  const total = rowsToday.length;
+  const done = doneRows.length;
   const pct = total ? Math.round((done / total) * 100) : 0;
 
-  const empty = overdue.length === 0 && todayAll.length === 0 && noDate.length === 0;
+  const empty = rowsOverdue.length === 0 && rowsToday.length === 0 && noDate.length === 0;
 
   return (
     <div className="today-view">
@@ -74,30 +86,44 @@ export default function TodayView({ todos, onToggle, onEdit, onDelete, onAdd }: 
         </div>
       ) : (
         <>
-          {overdue.length > 0 && (
+          {rowsOverdue.length > 0 && (
             <section className="section">
               <h2 className="section-title danger-text">
-                已逾期 <span className="count-badge">{overdue.length}</span>
+                已逾期 <span className="count-badge">{rowsOverdue.length}</span>
               </h2>
               <div className="list">
-                {overdue.map((t) => (
-                  <div key={t.id} className="todo-wrap">
-                    <span className="time-col overdue">{fmtTime(t.dueAt ?? 0)}</span>
-                    <TodoItem todo={t} onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} />
+                {rowsOverdue.map((r) => (
+                  <div key={`${r.todo.id}-${r.ts}`} className="todo-wrap">
+                    <span className="time-col overdue">{fmtTime(r.ts)}</span>
+                    <TodoItem
+                      todo={r.todo}
+                      onToggle={onToggle}
+                      onToggleTime={onToggleTime}
+                      onEdit={onEdit}
+                      onDelete={onDelete}
+                      occurrenceTs={r.ts}
+                    />
                   </div>
                 ))}
               </div>
             </section>
           )}
 
-          {today.length > 0 && (
+          {rowsToday.length > 0 && (
             <section className="section">
               <h2 className="section-title">今天安排</h2>
               <div className="list">
-                {today.map((t) => (
-                  <div key={t.id} className="todo-wrap">
-                    <span className="time-col">{fmtTime(t.dueAt ?? 0)}</span>
-                    <TodoItem todo={t} onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} />
+                {rowsToday.map((r) => (
+                  <div key={`${r.todo.id}-${r.ts}`} className="todo-wrap">
+                    <span className="time-col">{fmtTime(r.ts)}</span>
+                    <TodoItem
+                      todo={r.todo}
+                      onToggle={onToggle}
+                      onToggleTime={onToggleTime}
+                      onEdit={onEdit}
+                      onDelete={onDelete}
+                      occurrenceTs={r.ts}
+                    />
                   </div>
                 ))}
               </div>
@@ -109,22 +135,36 @@ export default function TodayView({ todos, onToggle, onEdit, onDelete, onAdd }: 
               <h2 className="section-title">未安排日期</h2>
               <div className="list">
                 {noDate.map((t) => (
-                  <TodoItem key={t.id} todo={t} onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} />
+                  <TodoItem
+                    key={t.id}
+                    todo={t}
+                    onToggle={onToggle}
+                    onToggleTime={onToggleTime}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
+                  />
                 ))}
               </div>
             </section>
           )}
 
-          {doneToday.length > 0 && (
+          {doneRows.length > 0 && (
             <section className="section">
               <h2 className="section-title muted-text">
-                已完成 <span className="count-badge">{doneToday.length}</span>
+                已完成 <span className="count-badge">{doneRows.length}</span>
               </h2>
               <div className="list">
-                {doneToday.map((t) => (
-                  <div key={t.id} className="todo-wrap">
-                    <span className="time-col muted">{fmtTime(t.dueAt ?? 0)}</span>
-                    <TodoItem todo={t} onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} />
+                {doneRows.map((r) => (
+                  <div key={`${r.todo.id}-${r.ts}`} className="todo-wrap">
+                    <span className="time-col muted">{fmtTime(r.ts)}</span>
+                    <TodoItem
+                      todo={r.todo}
+                      onToggle={onToggle}
+                      onToggleTime={onToggleTime}
+                      onEdit={onEdit}
+                      onDelete={onDelete}
+                      occurrenceTs={r.ts}
+                    />
                   </div>
                 ))}
               </div>

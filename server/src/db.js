@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS todos (
   completed INTEGER NOT NULL DEFAULT 0,
   completed_at INTEGER,
   pushed_at INTEGER,
+  extra_times TEXT NOT NULL DEFAULT '[]',
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
@@ -71,4 +72,10 @@ for (const [name, def] of newCols) {
 const userCols = db.prepare('PRAGMA table_info(users)').all();
 if (!userCols.some((c) => c.name === 'avatar')) {
   db.exec("ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''");
+}
+
+// 迁移：todos 表补充 extra_times 列
+const todoCols = db.prepare('PRAGMA table_info(todos)').all();
+if (!todoCols.some((c) => c.name === 'extra_times')) {
+  db.exec("ALTER TABLE todos ADD COLUMN extra_times TEXT NOT NULL DEFAULT '[]'");
 }

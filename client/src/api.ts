@@ -47,8 +47,8 @@ export const api = {
   getTodos: () => request<Todo[]>('/todos'),
   createTodo: (input: TodoInput) => request<Todo>('/todos', { method: 'POST', body: input }),
   updateTodo: (id: number, input: TodoInput) => request<Todo>(`/todos/${id}`, { method: 'PUT', body: input }),
-  completeTodo: (id: number, completed: boolean) =>
-    request<Todo>(`/todos/${id}/complete`, { method: 'PUT', body: { completed } }),
+  completeTodo: (id: number, completed: boolean, time?: number) =>
+    request<Todo>(`/todos/${id}/complete`, { method: 'PUT', body: { completed, time } }),
   deleteTodo: (id: number) => request<{ ok: true }>(`/todos/${id}`, { method: 'DELETE' }),
   dueReminders: () => request<DueReminder[]>('/reminders/due'),
   getSettings: () =>

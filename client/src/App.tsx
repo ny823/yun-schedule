@@ -185,6 +185,17 @@ export default function App() {
         showToast(e instanceof Error ? e.message : '操作失败');
       }
     },
+    onToggleTime: async (t: Todo, ts: number) => {
+      try {
+        const target =
+          t.dueAt === ts ? t.completed : t.extraTimes.find((e) => e.t === ts)?.done ?? false;
+        const updated = await api.completeTodo(t.id, !target, t.dueAt === ts ? undefined : ts);
+        setTodos((list) => list.map((x) => (x.id === updated.id ? updated : x)));
+        if (!target) showToast('已完成');
+      } catch (e) {
+        showToast(e instanceof Error ? e.message : '操作失败');
+      }
+    },
     onDelete: async (t: Todo) => {
       if (!window.confirm(`删除待办「${t.title}」？`)) return;
       try {

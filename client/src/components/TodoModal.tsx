@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Priority, RepeatType, Todo } from '../types';
 import { api } from '../api';
 import { toDateInput, toTimeInput } from '../time';
-import { Trash2, X } from 'lucide-react';
+import { Plus, Trash2, X } from 'lucide-react';
 
 export interface ModalState {
   open: boolean;
@@ -53,8 +53,24 @@ export default function TodoModal({ state, onClose, onSaved, onDeleted }: Props)
   const [remind, setRemind] = useState(todo?.remindMinutes ?? 10);
   const [repeat, setRepeat] = useState<RepeatType>(todo?.repeat || 'none');
   const [priority, setPriority] = useState<Priority>(todo?.priority || 'none');
+  const [extraRows, setExtraRows] = useState<{ date: string; time: string }[]>(
+    (todo?.extraTimes || []).map((e) => ({ date: toDateInput(e.t), time: toTimeInput(e.t) })),
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  const addExtraRow = () => {
+    if (extraRows.length >= 10) return;
+    setExtraRows((rows) => [...rows, { date: '', time: '' }]);
+  };
+
+  const updateExtraRow = (i: number, field: 'date' | 'time', value: string) => {
+    setExtraRows((rows) => rows.map((r, idx) => (idx === i ? { ...r, [field]: value } : r)));
+  };
+
+  const removeExtraRow = (i: number) => {
+    setExtraRows((rows) => rows.filter((_, idx) => idx !== i));
+  };
 
   const submit = async () => {
     if (!title.trim()) {
@@ -64,6 +80,9 @@ export default function TodoModal({ state, onClose, onSaved, onDeleted }: Props)
     setBusy(true);
     setError('');
     const dueAt = date ? new Date(`${date}T${time || '09:00'}:00`).getTime() : null;
+    const extraTimes = extraRows
+      .filter((r) => r.date)
+      .map((r) => new Date(`${r.date}T${r.time || '09:00'}:00`).getTime());
     const input = {
       title: title.trim(),
       note: note.trim(),
@@ -71,6 +90,7 @@ export default function TodoModal({ state, onClose, onSaved, onDeleted }: Props)
       remindMinutes: remind,
       repeat: date ? repeat : 'none',
       priority,
+      extraTimes,
     };
     try {
       const saved = todo ? await api.updateTodo(todo.id, input) : await api.createTodo(input);
@@ -127,6 +147,33 @@ export default function TodoModal({ state, onClose, onSaved, onDeleted }: Props)
               <span>时间（默认09:00）</span>
               <input type="time" value={time} onChange={(e) => setTime(e.target.value)} disabled={!date} />
             </label>
+          </div>
+
+          <div className="field">
+            <span className="field-label">附加时间点（同一待办的多个时间，各自独立提醒和完成）</span>
+            {extraRows.map((r, i) => (
+              <div key={i} className="extra-row">
+                <input
+                  type="date"
+                  value={r.date}
+                  onChange={(e) => updateExtraRow(i, 'date', e.target.value)}
+                />
+                <input
+                  type="time"
+                  value={r.time}
+                  onChange={(e) => updateExtraRow(i, 'time', e.target.value)}
+                />
+                <button className="icon-btn danger" onClick={() => removeExtraRow(i)} aria-label="移除该时间点">
+                  <X size={15} />
+                </button>
+              </div>
+            ))}
+            {extraRows.length < 10 && (
+              <button className="btn-ghost small add-extra" onClick={addExtraRow}>
+                <Plus size={13} />
+                添加时间点
+              </button>
+            )}
           </div>
 
           <label className="field">
