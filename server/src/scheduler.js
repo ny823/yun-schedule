@@ -12,15 +12,25 @@ function makeDesp(row, ts) {
 }
 
 async function pushToChannels(row, title, desp) {
-  const channels = [
-    { name: 'serverchan', send: () => sendServerChan(row.serverchan_key, title, desp) },
-    { name: 'qiwei', send: () => sendQiwei(row.qiwei_webhook, title, desp) },
-    { name: 'pushplus', send: () => sendPushPlus(row.pushplus_token, title, desp, row.pushplus_mode) },
-    {
+  const channels = [];
+  if (row.serverchan_key) {
+    channels.push({ name: 'serverchan', send: () => sendServerChan(row.serverchan_key, title, desp) });
+  }
+  if (row.qiwei_webhook) {
+    channels.push({ name: 'qiwei', send: () => sendQiwei(row.qiwei_webhook, title, desp) });
+  }
+  if (row.pushplus_token) {
+    channels.push({
+      name: 'pushplus',
+      send: () => sendPushPlus(row.pushplus_token, title, desp, row.pushplus_mode),
+    });
+  }
+  if (row.dingtalk_webhook) {
+    channels.push({
       name: 'dingtalk',
       send: () => sendDingtalk(row.dingtalk_webhook, row.dingtalk_secret, title, desp),
-    },
-  ];
+    });
+  }
   for (const ch of channels) {
     try {
       await ch.send();
