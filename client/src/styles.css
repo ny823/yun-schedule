@@ -1181,6 +1181,427 @@ a {
   color: var(--muted);
 }
 
+/* ---------- 动效与质感 ---------- */
+
+body,
+.card,
+.todo-item,
+.cal-grid,
+.bottom-nav,
+.modal,
+.field input,
+.field select,
+.field textarea,
+.key-row input,
+.segmented,
+.btn-ghost,
+.priority-btn,
+.seg {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* 视图进场动画 */
+.view-header,
+.section,
+.card,
+.empty-state,
+.cal-grid,
+.segmented {
+  animation: fadeUp 0.38s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.section:nth-of-type(2) {
+  animation-delay: 0.05s;
+}
+
+.section:nth-of-type(3) {
+  animation-delay: 0.1s;
+}
+
+.section:nth-of-type(4) {
+  animation-delay: 0.15s;
+}
+
+.section:nth-of-type(5) {
+  animation-delay: 0.2s;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 待办项悬浮与按压 */
+.todo-item {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.3s ease;
+}
+
+.todo-item:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 18px rgba(27, 35, 51, 0.1);
+}
+
+.todo-item:active {
+  transform: scale(0.985);
+}
+
+/* 勾选弹跳 */
+.checkbox {
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.checkbox:hover {
+  transform: scale(1.15);
+}
+
+.todo-item.done .checkbox {
+  animation: checkPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes checkPop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 完成划线动画 */
+.todo-item.done .todo-title {
+  text-decoration: none;
+  position: relative;
+}
+
+.todo-item.done .todo-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 55%;
+  height: 1.5px;
+  width: 0;
+  background: var(--muted);
+  transition: width 0.3s ease;
+}
+
+.todo-item.done .todo-title::after {
+  width: 100%;
+}
+
+/* 时间chip */
+.time-chip {
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.time-chip:hover {
+  transform: translateY(-1px);
+}
+
+.time-chip:active {
+  transform: scale(0.92);
+}
+
+.time-chip.done {
+  animation: chipDone 0.3s ease;
+}
+
+@keyframes chipDone {
+  from {
+    transform: scale(1.12);
+  }
+}
+
+/* 按钮 */
+.btn-primary {
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, opacity 0.15s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(79, 110, 247, 0.35);
+}
+
+.btn-primary:active {
+  transform: scale(0.95);
+}
+
+/* FAB */
+.fab {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  animation: fabIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.fab:hover {
+  transform: scale(1.08) rotate(90deg);
+}
+
+.fab:active {
+  transform: scale(0.92);
+}
+
+.fab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: fabPulse 2.6s ease-out infinite;
+}
+
+@keyframes fabPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(79, 110, 247, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 16px rgba(79, 110, 247, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(79, 110, 247, 0);
+  }
+}
+
+@keyframes fabIn {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 底部导航 */
+.nav-item {
+  transition: color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+}
+
+.nav-item svg {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nav-item.active svg {
+  animation: navPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: translateY(-1px) scale(1.08);
+}
+
+.nav-item:active {
+  transform: scale(0.92);
+}
+
+@keyframes navPop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+/* 弹窗 */
+.modal-overlay {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.modal {
+  animation: modalIn 0.3s cubic-bezier(0.22, 0.9, 0.3, 1.15);
+}
+
+@keyframes modalIn {
+  from {
+    transform: translateY(46px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* Toast */
+.toast {
+  animation: toastIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(14px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+/* 进度条流光 */
+.progress-fill {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent));
+  background-size: 200% 100%;
+  animation: shimmer 2.4s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+/* 日历 */
+.cal-cell {
+  transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.cal-cell:hover {
+  background: var(--soft);
+  transform: scale(1.06);
+}
+
+.cal-cell.selected {
+  animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0.82);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.cal-cell .dot.active {
+  animation: dotPulse 2s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.5);
+  }
+}
+
+/* 空状态漂浮 */
+.empty-state svg {
+  animation: floatY 3s ease-in-out infinite;
+}
+
+@keyframes floatY {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* 登录页 */
+.login-page {
+  background-size: 200% 200%;
+  animation: bgShift 14s ease infinite;
+}
+
+[data-theme='dark'] .login-page {
+  background-size: 200% 200%;
+  animation: bgShift 14s ease infinite;
+}
+
+@keyframes bgShift {
+  0%,
+  100% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+}
+
+.login-card {
+  animation: fadeUp 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.login-logo img {
+  animation: floatY 3.4s ease-in-out infinite;
+  border-radius: 16px;
+}
+
+/* 头像 */
+.avatar {
+  transition: transform 0.2s ease;
+}
+
+.avatar-btn:hover .avatar,
+.avatar-btn:hover .avatar-img {
+  transform: scale(1.05);
+}
+
+/* 主题色块与菜单 */
+.theme-swatch {
+  transition: transform 0.15s ease;
+}
+
+.theme-swatch:hover {
+  transform: translateY(-2px);
+}
+
+.theme-swatch:active {
+  transform: scale(0.9);
+}
+
+.menu-item {
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.menu-item:active {
+  transform: scale(0.98);
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(138, 147, 166, 0.4);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 降低动态效果偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* ---------- 字体 ---------- */
 
 [data-font='sans'] {

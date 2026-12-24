@@ -437,7 +437,7 @@ export default function SettingsView({ showToast, onBack, onCheckUpdate }: Props
         <div className="card-head">
           <h3>关于</h3>
         </div>
-        <p className="card-desc small">云日程 v1.4.0 · 多端同步 · 微信提醒</p>
+        <p className="card-desc small">云日程 v1.5.0 · 多端同步 · 微信提醒</p>
         <div className="btn-row">
           <button className="btn-ghost small" onClick={onCheckUpdate}>
             检查更新
