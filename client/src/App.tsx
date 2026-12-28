@@ -128,7 +128,7 @@ export default function App() {
     return () => window.clearInterval(iv);
   }, [user, showToast]);
 
-  const checkUpdate = useCallback(async (): Promise<boolean> => {
+  const checkUpdate = useCallback(async (force = false): Promise<boolean> => {
     try {
       const info = await api.getVersionInfo();
       const android = isNativePlatform();
@@ -139,6 +139,17 @@ export default function App() {
           | null;
         const v = await plugin?.getVersion?.().catch(() => null);
         if (v?.version) current = v.version;
+      }
+      // 服务器记录的用户已确认版本（点击下载/稍后提醒后记录，避免同一版本反复弹窗）
+      try {
+        const s = await api.getSettings();
+        if (s.ackVersion && compareVersions(s.ackVersion, current) > 0) current = s.ackVersion;
+      } catch {
+        /* 忽略 */
+      }
+      if (force) {
+        const dismissed = localStorage.getItem('yrc_dismiss_update');
+        if (dismissed && compareVersions(dismissed, current) > 0) current = dismissed;
       }
       const latest = android ? info.android : info.windows;
       if (compareVersions(current, latest.version) < 0) {
@@ -238,7 +249,7 @@ export default function App() {
             showToast={showToast}
             onBack={() => setView('profile')}
             onCheckUpdate={async () => {
-              const has = await checkUpdate();
+              const has = await checkUpdate(true);
               if (!has) showToast('已是最新版本');
             }}
           />
@@ -304,6 +315,7 @@ export default function App() {
                   className="btn-ghost"
                   onClick={() => {
                     localStorage.setItem('yrc_dismiss_update', updateInfo.version);
+                    void api.ackVersion(updateInfo.version).catch(() => {});
                     setUpdateInfo(null);
                   }}
                 >
@@ -314,7 +326,9 @@ export default function App() {
                     className="btn-primary"
                     onClick={() => {
                       const url = updateInfo.url;
+                      const version = updateInfo.version;
                       setUpdateInfo(null);
+                      void api.ackVersion(version).catch(() => {});
                       // Capacitor WebView 不支持 window.open，用 Browser 插件打开系统浏览器
                       import('@capacitor/browser')
                         .then(({ Browser }) => Browser.open({ url }))

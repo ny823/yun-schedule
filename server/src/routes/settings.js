@@ -15,7 +15,7 @@ const FONTS = ['default', 'sans', 'serif', 'kai', 'round'];
 
 function getSettings(uid) {
   const row = db.prepare(
-    'SELECT serverchan_key, qiwei_webhook, pushplus_token, pushplus_mode, dingtalk_webhook, dingtalk_secret, theme, font FROM settings WHERE user_id = ?',
+    'SELECT serverchan_key, qiwei_webhook, pushplus_token, pushplus_mode, dingtalk_webhook, dingtalk_secret, theme, font, ack_version FROM settings WHERE user_id = ?',
   ).get(uid);
   return {
     serverchanKey: row ? row.serverchan_key : '',
@@ -26,6 +26,7 @@ function getSettings(uid) {
     dingtalkSecret: row ? row.dingtalk_secret : '',
     theme: row && THEMES.includes(row.theme) ? row.theme : 'default',
     font: row && FONTS.includes(row.font) ? row.font : 'default',
+    ackVersion: row ? row.ack_version : '',
   };
 }
 

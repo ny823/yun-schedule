@@ -2,6 +2,7 @@ package com.yunrc.todo;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
@@ -50,6 +51,20 @@ public class ReminderPlugin extends Plugin {
         ret.put("enabled", enabled);
         ret.put("platform", "android");
         call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void getVersion(PluginCall call) {
+        try {
+            PackageInfo pi = getContext().getPackageManager()
+                    .getPackageInfo(getContext().getPackageName(), 0);
+            JSObject ret = new JSObject();
+            ret.put("version", pi.versionName);
+            ret.put("code", (int) pi.getLongVersionCode());
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("无法获取版本号", e);
+        }
     }
 
     public static void schedule(Context ctx) {

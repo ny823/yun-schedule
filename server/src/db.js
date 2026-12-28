@@ -48,7 +48,8 @@ CREATE TABLE IF NOT EXISTS settings (
   dingtalk_webhook TEXT NOT NULL DEFAULT '',
   dingtalk_secret TEXT NOT NULL DEFAULT '',
   theme TEXT NOT NULL DEFAULT 'default',
-  font TEXT NOT NULL DEFAULT 'default'
+  font TEXT NOT NULL DEFAULT 'default',
+  ack_version TEXT NOT NULL DEFAULT ''
 );
 `);
 
@@ -63,6 +64,7 @@ const newCols = [
   ['dingtalk_secret', "TEXT NOT NULL DEFAULT ''"],
   ['theme', "TEXT NOT NULL DEFAULT 'default'"],
   ['font', "TEXT NOT NULL DEFAULT 'default'"],
+  ['ack_version', "TEXT NOT NULL DEFAULT ''"],
 ];
 for (const [name, def] of newCols) {
   if (!colNames.has(name)) db.exec(`ALTER TABLE settings ADD COLUMN ${name} ${def}`);

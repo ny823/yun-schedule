@@ -61,6 +61,7 @@ export const api = {
       dingtalkSecret: string;
       theme: string;
       font: string;
+      ackVersion: string;
     }>('/settings'),
   saveSettings: (fields: {
     serverchanKey?: string;
@@ -88,4 +89,6 @@ export const api = {
   testPush: (channel: 'serverchan' | 'qiwei' | 'pushplus' | 'dingtalk', mode?: string) =>
     request<{ ok: boolean; message: string }>('/settings/test', { method: 'POST', body: { channel, mode } }),
   getVersionInfo: () => request<VersionInfo>('/version'),
+  ackVersion: (version: string) =>
+    request<{ ok: true }>('/version/ack', { method: 'PUT', body: { version } }),
 };

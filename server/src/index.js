@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import fs from 'node:fs';
 import { startScheduler } from './scheduler.js';
+import { requireAuth } from './auth.js';
+import { db } from './db.js';
 import authRoutes from './routes/auth.js';
 import todoRoutes from './routes/todos.js';
 import reminderRoutes from './routes/reminders.js';
@@ -33,6 +35,16 @@ app.get('/api/version', (req, res) => {
     /* 使用默认值 */
   }
   res.json(info);
+});
+
+// 用户确认某版本后记录，避免同一版本反复弹更新提示
+app.put('/api/version/ack', requireAuth, (req, res) => {
+  const version = String(req.body?.version || '').slice(0, 20);
+  db.prepare(`
+    INSERT INTO settings (user_id, ack_version) VALUES (?, ?)
+    ON CONFLICT(user_id) DO UPDATE SET ack_version = excluded.ack_version
+  `).run(req.uid, version);
+  res.json({ ok: true });
 });
 app.use('/api/auth', authRoutes);
 app.use('/api/todos', todoRoutes);
