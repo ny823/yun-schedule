@@ -313,8 +313,14 @@ export default function App() {
                   <button
                     className="btn-primary"
                     onClick={() => {
-                      window.open(updateInfo.url, '_blank');
+                      const url = updateInfo.url;
                       setUpdateInfo(null);
+                      // Capacitor WebView 不支持 window.open，用 Browser 插件打开系统浏览器
+                      import('@capacitor/browser')
+                        .then(({ Browser }) => Browser.open({ url }))
+                        .catch(() => {
+                          showToast(`请在浏览器打开：${url}`);
+                        });
                     }}
                   >
                     <Download size={15} />
