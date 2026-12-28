@@ -21,11 +21,15 @@ const QUOTES = [
   '为者常成，行者常至。',
 ];
 
-export function dailyQuote(): string {
-  const now = new Date();
-  const start = new Date(now.getFullYear(), 0, 0);
-  const dayOfYear = Math.floor((now.getTime() - start.getTime()) / 86400000);
-  return QUOTES[dayOfYear % QUOTES.length];
+let lastIndex = -1;
+
+export function randomQuote(): string {
+  let idx = lastIndex;
+  while (idx === lastIndex && QUOTES.length > 1) {
+    idx = Math.floor(Math.random() * QUOTES.length);
+  }
+  lastIndex = idx;
+  return QUOTES[idx];
 }
 
 export function greeting(): string {

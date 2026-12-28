@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { Todo } from '../types';
 import { fmtDateFull, fmtTime, startOfDay } from '../time';
 import { hasAnyOccurrence, occurrencesOf } from '../occurrences';
-import { dailyQuote, greeting } from '../quotes';
+import { randomQuote, greeting } from '../quotes';
 import TodoItem from './TodoItem';
 import { CalendarX2, Plus } from 'lucide-react';
 
@@ -62,6 +62,8 @@ export default function TodayView({ todos, onToggle, onToggleTime, onEdit, onDel
 
   const empty = rowsOverdue.length === 0 && rowsToday.length === 0 && noDate.length === 0;
 
+  const quote = useMemo(() => randomQuote(), []);
+
   return (
     <div className="today-view">
       <header className="view-header">
@@ -78,7 +80,7 @@ export default function TodayView({ todos, onToggle, onToggleTime, onEdit, onDel
             {empty ? '今天还没有安排，添加一件小事吧' : `还有 ${pending} 件事待完成`}
             {rowsOverdue.length > 0 && <span className="hero-overdue"> · {rowsOverdue.length} 件逾期</span>}
           </p>
-          <p className="daily-quote">「{dailyQuote()}」</p>
+          <p className="daily-quote">「{quote}」</p>
         </div>
         {total > 0 && (
           <div className="ring-wrap">
