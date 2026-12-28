@@ -5,6 +5,7 @@ import { api, getToken, setToken } from './api';
 import { fireReminders, isNativePlatform } from './notify';
 import { getReminderPlugin, setupNativeReminders } from './native';
 import { applyFont, applyTheme } from './theme';
+import { burstConfetti } from './confetti';
 import LoginView from './components/LoginView';
 import TodayView from './components/TodayView';
 import CalendarView from './components/CalendarView';
@@ -180,7 +181,10 @@ export default function App() {
       try {
         const updated = await api.completeTodo(t.id, !t.completed);
         setTodos((list) => list.map((x) => (x.id === updated.id ? updated : x)));
-        if (!t.completed) showToast('已完成');
+        if (!t.completed) {
+          showToast('已完成');
+          burstConfetti();
+        }
       } catch (e) {
         showToast(e instanceof Error ? e.message : '操作失败');
       }
@@ -191,7 +195,10 @@ export default function App() {
           t.dueAt === ts ? t.completed : t.extraTimes.find((e) => e.t === ts)?.done ?? false;
         const updated = await api.completeTodo(t.id, !target, t.dueAt === ts ? undefined : ts);
         setTodos((list) => list.map((x) => (x.id === updated.id ? updated : x)));
-        if (!target) showToast('已完成');
+        if (!target) {
+          showToast('已完成');
+          burstConfetti();
+        }
       } catch (e) {
         showToast(e instanceof Error ? e.message : '操作失败');
       }

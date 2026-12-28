@@ -10,7 +10,7 @@ const QIWEI_RE = /^https:\/\/qyapi\.weixin\.qq\.com\/cgi-bin\/webhook\/send\?key
 const DINGTALK_RE = /^https:\/\/oapi\.dingtalk\.com\/robot\/send\?access_token=[A-Za-z0-9]+$/;
 const PUSHPLUS_RE = /^[A-Za-z0-9]{16,64}$/;
 const DINGTALK_SECRET_RE = /^SEC[a-zA-Z0-9]+$/;
-const THEMES = ['default', 'white', 'warm', 'green', 'purple', 'dark'];
+const THEMES = ['default', 'white', 'warm', 'green', 'purple', 'dark', 'system'];
 const FONTS = ['default', 'sans', 'serif', 'kai', 'round'];
 
 function getSettings(uid) {

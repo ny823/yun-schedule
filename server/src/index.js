@@ -21,8 +21,8 @@ app.get('/api/health', (req, res) => res.json({ ok: true, time: Date.now() }));
 
 // 客户端版本信息：发布新安装包时更新 version.json 即可（无需改代码）
 const DEFAULT_VERSION = {
-  android: { version: '1.2', versionCode: 3, url: 'http://42.121.218.229/yunricheng.apk' },
-  windows: { version: '1.2.0', url: 'http://42.121.218.229/yunricheng-setup.exe' },
+  android: { version: '1.6', versionCode: 4, url: 'http://42.121.218.229/yunricheng.apk' },
+  windows: { version: '1.6.0', url: 'http://42.121.218.229/yunricheng-setup.exe' },
 };
 app.get('/api/version', (req, res) => {
   let info = DEFAULT_VERSION;

@@ -1,7 +1,7 @@
 {
   "name": "yunricheng-desktop",
   "productName": "云日程",
-  "version": "1.2.0",
+  "version": "1.6.0",
   "private": true,
   "description": "多端同步的待办与日程提醒",
   "main": "main.js",

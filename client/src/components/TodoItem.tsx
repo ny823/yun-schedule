@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import type { RepeatType, Todo } from '../types';
 import { fmtOccurrence } from '../time';
 import { Bell, Pencil, Repeat, Trash2 } from 'lucide-react';
@@ -8,6 +9,12 @@ const REPEAT_LABEL: Record<RepeatType, string> = {
   weekly: '每周',
   monthly: '每月',
   yearly: '每年',
+};
+
+const PRIORITY_LABEL: Record<string, string> = {
+  high: '高',
+  medium: '中',
+  low: '低',
 };
 
 interface Props {
@@ -24,15 +31,46 @@ export default function TodoItem({ todo, onToggle, onToggleTime, onEdit, onDelet
     todo.remindMinutes >= 60 ? `提前${todo.remindMinutes / 60}小时` : `提前${todo.remindMinutes}分钟`;
 
   const hasMulti = todo.extraTimes.length > 0;
+  const [swiped, setSwiped] = useState(false);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (!touchStart.current) return;
+    const dx = e.changedTouches[0].clientX - touchStart.current.x;
+    const dy = e.changedTouches[0].clientY - touchStart.current.y;
+    touchStart.current = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      setSwiped(dx < 0);
+    } else if (swiped) {
+      setSwiped(false);
+    }
+  };
+
+  const bodyClick = () => {
+    if (swiped) {
+      setSwiped(false);
+      return;
+    }
+    onEdit(todo);
+  };
 
   return (
-    <div className={`todo-item ${todo.completed ? 'done' : ''} p-${todo.priority}`}>
+    <div
+      className={`todo-item ${todo.completed ? 'done' : ''} p-${todo.priority} ${swiped ? 'swiped' : ''}`}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
       <button
         className="checkbox"
         onClick={() => onToggle(todo)}
         aria-label={todo.completed ? '标记为未完成' : '标记为完成'}
       />
-      <div className="todo-body" onClick={() => onEdit(todo)}>
+      <div className="todo-body" onClick={bodyClick}>
         <div className="todo-title">{todo.title}</div>
         {todo.note && <div className="todo-note">{todo.note}</div>}
         {hasMulti && (
@@ -59,6 +97,12 @@ export default function TodoItem({ todo, onToggle, onToggleTime, onEdit, onDelet
           </div>
         )}
         <div className="todo-meta">
+          {todo.priority !== 'none' && (
+            <span className={`chip p-chip p-chip-${todo.priority}`}>
+              <span className="p-dot" />
+              {PRIORITY_LABEL[todo.priority]}
+            </span>
+          )}
           {todo.dueAt != null && todo.remindMinutes > 0 && (
             <span className="chip">
               <Bell size={11} />
@@ -81,6 +125,9 @@ export default function TodoItem({ todo, onToggle, onToggleTime, onEdit, onDelet
           <Trash2 size={15} />
         </button>
       </div>
+      <button className="swipe-del" onClick={() => onDelete(todo)}>
+        <Trash2 size={18} />
+      </button>
     </div>
   );
 }

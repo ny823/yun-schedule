@@ -1602,6 +1602,235 @@ body,
   }
 }
 
+/* ---------- 今日页横幅 ---------- */
+
+.hero-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  box-shadow: 0 10px 26px rgba(79, 110, 247, 0.32);
+  margin-bottom: 20px;
+  overflow: hidden;
+  animation: fadeUp 0.4s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.hero-banner::before,
+.hero-banner::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hero-banner::before {
+  width: 130px;
+  height: 130px;
+  right: -40px;
+  top: -50px;
+}
+
+.hero-banner::after {
+  width: 80px;
+  height: 80px;
+  left: -24px;
+  bottom: -34px;
+}
+
+.hero-text {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  flex: 1;
+}
+
+.hero-text h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.hero-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  opacity: 0.92;
+}
+
+.hero-overdue {
+  color: #ffe1a8;
+  font-weight: 600;
+}
+
+.daily-quote {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  opacity: 0.85;
+  font-style: italic;
+}
+
+.ring-wrap {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+}
+
+.ring {
+  width: 100%;
+  height: 100%;
+}
+
+.ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 时间轴 */
+.timeline {
+  position: relative;
+  border-left: 2px solid var(--line);
+  padding-left: 14px;
+}
+
+.timeline .todo-wrap {
+  position: relative;
+}
+
+.timeline .todo-wrap::before {
+  content: '';
+  position: absolute;
+  left: -21px;
+  top: 20px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  z-index: 1;
+}
+
+/* 优先级色带与标签 */
+.todo-item.p-high {
+  background-image: linear-gradient(90deg, rgba(229, 72, 77, 0.06), transparent 45%);
+}
+
+.todo-item.p-medium {
+  background-image: linear-gradient(90deg, rgba(245, 158, 11, 0.06), transparent 45%);
+}
+
+.todo-item.p-low {
+  background-image: linear-gradient(90deg, rgba(79, 110, 247, 0.06), transparent 45%);
+}
+
+.p-chip {
+  font-weight: 600;
+}
+
+.p-chip-high {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.p-chip-medium {
+  color: var(--warn);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.p-chip-low {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.p-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* 滑动删除 */
+.todo-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.todo-item.swiped {
+  transform: translateX(-76px) !important;
+}
+
+.swipe-del {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--danger);
+  color: #fff;
+  border-radius: 0 12px 12px 0;
+  transform: translateX(100%);
+  transition: transform 0.2s ease;
+}
+
+.todo-item.swiped .swipe-del {
+  transform: translateX(0);
+}
+
+/* 搜索框 */
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border-radius: 12px;
+  padding: 9px 12px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+  color: var(--muted);
+}
+
+.search-box input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14.5px;
+  color: var(--text);
+}
+
+/* 完成彩纸 */
+.confetti {
+  position: fixed;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 300;
+  animation: confettiFly 1.3s cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+}
+
+@keyframes confettiFly {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), calc(var(--dy) + 150px)) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
 /* ---------- 字体 ---------- */
 
 [data-font='sans'] {

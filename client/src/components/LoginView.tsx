@@ -38,7 +38,7 @@ export default function LoginView({ onAuthed }: Props) {
     <div className="login-page">
       <div className="login-card">
         <div className="login-logo">
-          <img src="./icon.svg" alt="" width={64} height={64} />
+          <img src="./icon.png" alt="" width={72} height={72} />
         </div>
         <h1 className="login-title">云日程</h1>
         <p className="login-sub">多端同步的待办与日程提醒</p>

@@ -1,4 +1,4 @@
-export type ThemeKey = 'default' | 'white' | 'warm' | 'green' | 'purple' | 'dark';
+export type ThemeKey = 'default' | 'white' | 'warm' | 'green' | 'purple' | 'dark' | 'system';
 
 export const THEMES: { key: ThemeKey; label: string; bg: string; card: string; border?: boolean }[] = [
   { key: 'default', label: '默认', bg: '#f2f4fa', card: '#ffffff' },
@@ -7,11 +7,29 @@ export const THEMES: { key: ThemeKey; label: string; bg: string; card: string; b
   { key: 'green', label: '抹茶', bg: '#edf5ee', card: '#fbfdfb' },
   { key: 'purple', label: '雾紫', bg: '#f1eefa', card: '#fbfaff' },
   { key: 'dark', label: '深色', bg: '#15171c', card: '#20232a' },
+  { key: 'system', label: '跟随系统', bg: 'linear-gradient(135deg, #f0f2f8 50%, #15171c 50%)', card: '#ffffff' },
 ];
+
+let mediaQuery: MediaQueryList | null = null;
+let mediaHandler: ((e: MediaQueryListEvent) => void) | null = null;
 
 export function applyTheme(key: string) {
   const k = THEMES.some((t) => t.key === key) ? key : 'default';
-  document.documentElement.dataset.theme = k;
+  if (mediaQuery && mediaHandler) mediaQuery.removeEventListener('change', mediaHandler);
+  mediaQuery = null;
+  mediaHandler = null;
+  if (k === 'system') {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const resolve = () => {
+      document.documentElement.dataset.theme = mq.matches ? 'dark' : 'default';
+    };
+    resolve();
+    mediaQuery = mq;
+    mediaHandler = resolve;
+    mq.addEventListener('change', mediaHandler);
+  } else {
+    document.documentElement.dataset.theme = k;
+  }
   try {
     localStorage.setItem('yrc_theme', k);
   } catch {

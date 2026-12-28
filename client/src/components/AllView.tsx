@@ -3,7 +3,7 @@ import type { Todo } from '../types';
 import { dateLabel, startOfDay } from '../time';
 import { hasAnyOccurrence, occurrencesOf } from '../occurrences';
 import TodoItem from './TodoItem';
-import { ListTodo } from 'lucide-react';
+import { ListTodo, Search, X } from 'lucide-react';
 
 interface Props {
   todos: Todo[];
@@ -34,10 +34,19 @@ interface Group {
 
 export default function AllView({ todos, onToggle, onToggleTime, onEdit, onDelete }: Props) {
   const [tab, setTab] = useState<Tab>('all');
+  const [q, setQ] = useState('');
+
+  const filteredTodos = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    if (!query) return todos;
+    return todos.filter(
+      (t) => t.title.toLowerCase().includes(query) || t.note.toLowerCase().includes(query),
+    );
+  }, [todos, q]);
 
   const groups = useMemo(() => {
     const map = new Map<number | 'nodate', Row[]>();
-    for (const t of todos) {
+    for (const t of filteredTodos) {
       const occs = occurrencesOf(t);
       if (occs.length === 0) {
         if (tab === 'done' ? t.completed : tab === 'active' ? !t.completed : true) {
@@ -64,17 +73,17 @@ export default function AllView({ todos, onToggle, onToggleTime, onEdit, onDelet
       result.push({ key: d, label: dateLabel(d), rows: map.get(d) || [] });
     }
     return result;
-  }, [todos, tab]);
+  }, [filteredTodos, tab]);
 
   const counts = useMemo(() => {
-    const occs = todos.flatMap((t) => occurrencesOf(t));
-    const nodate = todos.filter((t) => !hasAnyOccurrence(t));
+    const occs = filteredTodos.flatMap((t) => occurrencesOf(t));
+    const nodate = filteredTodos.filter((t) => !hasAnyOccurrence(t));
     return {
       all: occs.length + nodate.length,
       active: occs.filter((o) => !o.done).length + nodate.filter((t) => !t.completed).length,
       done: occs.filter((o) => o.done).length + nodate.filter((t) => t.completed).length,
     };
-  }, [todos]);
+  }, [filteredTodos]);
 
   return (
     <div className="all-view">
@@ -84,6 +93,21 @@ export default function AllView({ todos, onToggle, onToggleTime, onEdit, onDelet
           <p className="view-sub">全部任务列表</p>
         </div>
       </header>
+
+      <div className="search-box">
+        <Search size={15} />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="搜索待办标题或备注…"
+          aria-label="搜索待办"
+        />
+        {q && (
+          <button className="icon-btn" onClick={() => setQ('')} aria-label="清空搜索">
+            <X size={15} />
+          </button>
+        )}
+      </div>
 
       <div className="segmented tabs">
         {TABS.map((t) => (

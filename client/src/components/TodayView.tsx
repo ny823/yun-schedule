@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { Todo } from '../types';
 import { fmtDateFull, fmtTime, startOfDay } from '../time';
 import { hasAnyOccurrence, occurrencesOf } from '../occurrences';
+import { dailyQuote, greeting } from '../quotes';
 import TodoItem from './TodoItem';
 import { CalendarX2, Plus } from 'lucide-react';
 
@@ -18,6 +19,9 @@ interface Row {
   todo: Todo;
   ts: number;
 }
+
+const RING_R = 26;
+const RING_C = 2 * Math.PI * RING_R;
 
 export default function TodayView({ todos, onToggle, onToggleTime, onEdit, onDelete, onAdd }: Props) {
   const now = Date.now();
@@ -52,7 +56,9 @@ export default function TodayView({ todos, onToggle, onToggleTime, onEdit, onDel
   const doneRows = rowsToday.filter((r) => r.done);
   const total = rowsToday.length;
   const done = doneRows.length;
+  const pending = total - done;
   const pct = total ? Math.round((done / total) * 100) : 0;
+  const ringOffset = RING_C * (1 - pct / 100);
 
   const empty = rowsOverdue.length === 0 && rowsToday.length === 0 && noDate.length === 0;
 
@@ -63,17 +69,41 @@ export default function TodayView({ todos, onToggle, onToggleTime, onEdit, onDel
           <h1>今日</h1>
           <p className="view-sub">{fmtDateFull(now)}</p>
         </div>
+      </header>
+
+      <section className="hero-banner">
+        <div className="hero-text">
+          <h2>{greeting()}</h2>
+          <p className="hero-sub">
+            {empty ? '今天还没有安排，添加一件小事吧' : `还有 ${pending} 件事待完成`}
+            {rowsOverdue.length > 0 && <span className="hero-overdue"> · {rowsOverdue.length} 件逾期</span>}
+          </p>
+          <p className="daily-quote">「{dailyQuote()}」</p>
+        </div>
         {total > 0 && (
-          <div className="progress-box">
-            <div className="progress-text">
+          <div className="ring-wrap">
+            <svg className="ring" viewBox="0 0 60 60">
+              <circle cx="30" cy="30" r={RING_R} fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="6" />
+              <circle
+                cx="30"
+                cy="30"
+                r={RING_R}
+                fill="none"
+                stroke="#fff"
+                strokeWidth="6"
+                strokeLinecap="round"
+                strokeDasharray={RING_C}
+                strokeDashoffset={ringOffset}
+                transform="rotate(-90 30 30)"
+                style={{ transition: 'stroke-dashoffset .5s ease' }}
+              />
+            </svg>
+            <span className="ring-label">
               {done}/{total}
-            </div>
-            <div className="progress-bar">
-              <div className="progress-fill" style={{ width: `${pct}%` }} />
-            </div>
+            </span>
           </div>
         )}
-      </header>
+      </section>
 
       {empty ? (
         <div className="empty-state">
@@ -112,7 +142,7 @@ export default function TodayView({ todos, onToggle, onToggleTime, onEdit, onDel
           {rowsToday.length > 0 && (
             <section className="section">
               <h2 className="section-title">今天安排</h2>
-              <div className="list">
+              <div className="list timeline">
                 {rowsToday.map((r) => (
                   <div key={`${r.todo.id}-${r.ts}`} className="todo-wrap">
                     <span className="time-col">{fmtTime(r.ts)}</span>
