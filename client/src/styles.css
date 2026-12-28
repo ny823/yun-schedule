@@ -1831,6 +1831,99 @@ body,
   }
 }
 
+/* ---------- 番茄钟 ---------- */
+
+.focus-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 16px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fadeUp 0.38s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.focus-modes {
+  width: 100%;
+  max-width: 300px;
+  margin-bottom: 8px;
+}
+
+.focus-ring-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 8px 0 4px;
+}
+
+.focus-ring {
+  width: 100%;
+  height: 100%;
+}
+
+.focus-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.focus-time {
+  font-size: 44px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+
+.focus-state {
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.focus-controls {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 10px;
+}
+
+.focus-main-btn {
+  min-width: 110px;
+  padding: 11px 26px;
+  font-size: 16px;
+}
+
+.focus-reset {
+  width: 38px;
+  height: 38px;
+  background: var(--soft);
+}
+
+.focus-stats {
+  display: flex;
+  width: 100%;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.focus-durations {
+  margin-top: 4px;
+}
+
+.focus-durations input {
+  width: 100%;
+}
+
 /* ---------- 字体 ---------- */
 
 [data-font='sans'] {

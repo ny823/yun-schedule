@@ -68,6 +68,22 @@ async function nativeNotify(id: number, title: string, body: string) {
   });
 }
 
+export async function notifyNow(title: string, body: string) {
+  if (isNativePlatform()) {
+    try {
+      await nativeNotify(Date.now(), title, body);
+    } catch {
+      /* 忽略 */
+    }
+  } else if (canNotify()) {
+    try {
+      new Notification(title, { body });
+    } catch {
+      /* 忽略 */
+    }
+  }
+}
+
 const NOTIFIED_KEY = 'yrc_notified';
 
 export async function fireReminders(items: DueReminder[], onToast: (msg: string) => void) {

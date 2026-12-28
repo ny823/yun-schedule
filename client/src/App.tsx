@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CalendarDays, CircleUser, Download, ListTodo, Plus, Sun, X } from 'lucide-react';
+import { CalendarDays, CircleUser, Download, ListTodo, Plus, Sun, Timer, X } from 'lucide-react';
 import type { Todo, User } from './types';
 import { api, getToken, setToken } from './api';
 import { fireReminders, isNativePlatform } from './notify';
@@ -12,9 +12,10 @@ import CalendarView from './components/CalendarView';
 import AllView from './components/AllView';
 import ProfileView from './components/ProfileView';
 import SettingsView from './components/SettingsView';
+import FocusView from './components/FocusView';
 import TodoModal, { type ModalState } from './components/TodoModal';
 
-type View = 'today' | 'calendar' | 'all' | 'profile' | 'settings';
+type View = 'today' | 'calendar' | 'all' | 'focus' | 'profile' | 'settings';
 
 interface UpdateInfo {
   version: string;
@@ -38,6 +39,7 @@ function compareVersions(a: string, b: string): number {
 const NAV: { key: View; label: string; icon: typeof Sun }[] = [
   { key: 'today', label: '今日', icon: Sun },
   { key: 'calendar', label: '日历', icon: CalendarDays },
+  { key: 'focus', label: '番茄', icon: Timer },
   { key: 'all', label: '待办', icon: ListTodo },
   { key: 'profile', label: '我的', icon: CircleUser },
 ];
@@ -129,9 +131,12 @@ export default function App() {
   }, [user, showToast]);
 
   const checkUpdate = useCallback(async (force = false): Promise<boolean> => {
+    const android = isNativePlatform();
+    const isElectron = /Electron/i.test(navigator.userAgent);
+    // 网页版始终加载最新页面，无需检查更新
+    if (!android && !isElectron) return false;
     try {
       const info = await api.getVersionInfo();
-      const android = isNativePlatform();
       let current = android ? LEGACY_NATIVE_VERSION.android : LEGACY_NATIVE_VERSION.windows;
       if (android) {
         const plugin = getReminderPlugin() as
@@ -233,6 +238,7 @@ export default function App() {
       <main className="view">
         {view === 'today' && <TodayView todos={todos} {...actions} />}
         {view === 'calendar' && <CalendarView todos={todos} {...actions} />}
+        {view === 'focus' && <FocusView todos={todos} showToast={showToast} />}
         {view === 'all' && <AllView todos={todos} {...actions} />}
         {view === 'profile' && (
           <ProfileView
