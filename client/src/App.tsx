@@ -235,7 +235,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <main className="view">
+      <main className={view === 'today' ? 'view view-fixed' : 'view'}>
         {view === 'today' && <TodayView todos={todos} {...actions} />}
         {view === 'calendar' && <CalendarView todos={todos} {...actions} />}
         {view === 'focus' && <FocusView todos={todos} showToast={showToast} />}
