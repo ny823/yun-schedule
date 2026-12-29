@@ -36,6 +36,30 @@ function compareVersions(a: string, b: string): number {
   return 0;
 }
 
+// 兼容非安全环境（HTTP/Electron）的复制
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    /* 走降级方案 */
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 const NAV: { key: View; label: string; icon: typeof Sun }[] = [
   { key: 'today', label: '今日', icon: Sun },
   { key: 'calendar', label: '日历', icon: CalendarDays },
@@ -315,6 +339,9 @@ export default function App() {
             <p className="update-text">
               新版本 <strong>v{updateInfo.version}</strong> 已发布，下载安装后即可使用（你的数据不受影响）。
             </p>
+            {!isNativePlatform() && (
+              <p className="update-url">{updateInfo.url}</p>
+            )}
             <div className="modal-foot">
               <div className="modal-foot-right" style={{ marginLeft: 0 }}>
                 <button
@@ -349,12 +376,11 @@ export default function App() {
                 ) : (
                   <button
                     className="btn-primary"
-                    onClick={() => {
-                      void navigator.clipboard
-                        ?.writeText(updateInfo.url)
-                        .then(() => showToast('下载链接已复制，请在浏览器打开'))
-                        .catch(() => showToast(updateInfo.url));
+                    onClick={async () => {
+                      const url = updateInfo.url;
                       setUpdateInfo(null);
+                      const ok = await copyText(url);
+                      showToast(ok ? '下载链接已复制，请在浏览器打开' : url);
                     }}
                   >
                     复制下载链接
