@@ -170,11 +170,13 @@ export default function App() {
         if (v?.version) current = v.version;
       }
       // 服务器记录的用户已确认版本（点击下载/稍后提醒后记录，避免同一版本反复弹窗）
-      try {
-        const s = await api.getSettings();
-        if (s.ackVersion && compareVersions(s.ackVersion, current) > 0) current = s.ackVersion;
-      } catch {
-        /* 忽略 */
+      if (!force) {
+        try {
+          const s = await api.getSettings();
+          if (s.ackVersion && compareVersions(s.ackVersion, current) > 0) current = s.ackVersion;
+        } catch {
+          /* 忽略 */
+        }
       }
       if (force) {
         const dismissed = localStorage.getItem('yrc_dismiss_update');
