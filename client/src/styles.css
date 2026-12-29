@@ -1729,6 +1729,88 @@ body,
   font-weight: 700;
 }
 
+/* ---------- 今日页双面板 ---------- */
+
+.today-view {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 386px);
+}
+
+.today-view .view-header {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+
+.today-view .hero-banner {
+  flex-shrink: 0;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+}
+
+.today-panels {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.todo-panel {
+  flex: 1;
+  min-height: 0;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.panel-long {
+  background: var(--accent-soft);
+  border: 1.5px solid rgba(79, 110, 247, 0.28);
+}
+
+.panel-daily {
+  background: var(--ok-soft);
+  border: 1.5px solid rgba(47, 191, 113, 0.28);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+
+.panel-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 2px 6px;
+}
+
+.todo-panel .list {
+  gap: 8px;
+}
+
+.todo-panel .sub-title {
+  margin: 10px 2px 6px;
+}
+
 /* 时间轴 */
 .timeline {
   position: relative;
@@ -1755,15 +1837,18 @@ body,
 
 /* 优先级色带与标签 */
 .todo-item.p-high {
-  background-image: linear-gradient(90deg, rgba(229, 72, 77, 0.06), transparent 45%);
+  background-image: linear-gradient(90deg, rgba(229, 72, 77, 0.16), rgba(229, 72, 77, 0.03) 62%);
+  border-left-width: 4px;
 }
 
 .todo-item.p-medium {
-  background-image: linear-gradient(90deg, rgba(245, 158, 11, 0.06), transparent 45%);
+  background-image: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(245, 158, 11, 0.03) 62%);
+  border-left-width: 4px;
 }
 
 .todo-item.p-low {
-  background-image: linear-gradient(90deg, rgba(79, 110, 247, 0.06), transparent 45%);
+  background-image: linear-gradient(90deg, rgba(79, 110, 247, 0.14), rgba(79, 110, 247, 0.03) 62%);
+  border-left-width: 4px;
 }
 
 .p-chip {
@@ -1771,25 +1856,26 @@ body,
 }
 
 .p-chip-high {
-  color: var(--danger);
-  background: var(--danger-soft);
+  background: var(--danger);
+  color: #fff;
 }
 
 .p-chip-medium {
-  color: var(--warn);
-  background: rgba(245, 158, 11, 0.14);
+  background: var(--warn);
+  color: #fff;
 }
 
 .p-chip-low {
-  color: var(--accent);
-  background: var(--accent-soft);
+  background: var(--accent);
+  color: #fff;
 }
 
 .p-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: currentColor;
+  background: #fff;
+  opacity: 0.9;
 }
 
 /* 滑动删除 */
