@@ -67,7 +67,7 @@ export default function AllView({ todos, onToggle, onToggleTime, onEdit, onDelet
     }
     const result: Group[] = [];
     const nodate = map.get('nodate');
-    if (nodate) result.push({ key: 'nodate', label: '未安排日期', rows: nodate });
+    if (nodate) result.push({ key: 'nodate', label: '长期待办', rows: nodate });
     const days = [...map.keys()].filter((k): k is number => k !== 'nodate').sort((a, b) => a - b);
     for (const d of days) {
       result.push({ key: d, label: dateLabel(d), rows: map.get(d) || [] });

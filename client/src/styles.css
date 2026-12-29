@@ -110,6 +110,22 @@ a {
   color: #3d475c;
 }
 
+.section-desc {
+  margin: -6px 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sub-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .muted-text {
   color: var(--muted);
 }
@@ -220,8 +236,8 @@ a {
   align-items: flex-start;
   gap: 10px;
   background: var(--card);
-  border-radius: 12px;
-  padding: 11px 12px;
+  border-radius: 14px;
+  padding: 12px 14px;
   box-shadow: var(--shadow);
   border-left: 3px solid transparent;
 }
@@ -276,23 +292,29 @@ a {
   min-width: 0;
 }
 
+.todo-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .todo-title {
   font-size: 15px;
   font-weight: 500;
   word-break: break-word;
+  min-width: 0;
 }
 
 .todo-item.done .todo-title {
   color: var(--muted);
-  text-decoration: line-through;
 }
 
-.todo-note {
-  margin-top: 2px;
-  font-size: 12.5px;
+.note-indicator {
   color: var(--muted);
-  white-space: pre-wrap;
-  word-break: break-word;
+  flex-shrink: 0;
+  display: inline-flex;
+  opacity: 0.6;
 }
 
 .todo-meta {
@@ -364,14 +386,25 @@ a {
 }
 
 .todo-actions {
+  position: absolute;
+  right: 10px;
+  top: 10px;
   display: flex;
   gap: 2px;
-  flex-shrink: 0;
-  opacity: 0.45;
+  background: var(--card);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 2;
 }
 
-.todo-actions:hover {
-  opacity: 1;
+@media (hover: hover) {
+  .todo-item:hover .todo-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 .icon-btn {

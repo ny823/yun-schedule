@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { RepeatType, Todo } from '../types';
 import { fmtOccurrence } from '../time';
-import { Bell, Pencil, Repeat, Trash2 } from 'lucide-react';
+import { Bell, FileText, Pencil, Repeat, Trash2 } from 'lucide-react';
 
 const REPEAT_LABEL: Record<RepeatType, string> = {
   none: '',
@@ -71,8 +71,14 @@ export default function TodoItem({ todo, onToggle, onToggleTime, onEdit, onDelet
         aria-label={todo.completed ? '标记为未完成' : '标记为完成'}
       />
       <div className="todo-body" onClick={bodyClick}>
-        <div className="todo-title">{todo.title}</div>
-        {todo.note && <div className="todo-note">{todo.note}</div>}
+        <div className="todo-title-row">
+          <span className="todo-title">{todo.title}</span>
+          {todo.note && (
+            <span className="note-indicator" title="有备注">
+              <FileText size={13} />
+            </span>
+          )}
+        </div>
         {hasMulti && (
           <div className="time-chips" onClick={(e) => e.stopPropagation()}>
             {todo.dueAt != null && (

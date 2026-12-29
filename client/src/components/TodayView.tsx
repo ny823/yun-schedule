@@ -52,7 +52,6 @@ export default function TodayView({ todos, onToggle, onToggleTime, onEdit, onDel
     () => todos.filter((t) => !t.completed && !hasAnyOccurrence(t)),
     [todos],
   );
-
   const doneRows = rowsToday.filter((r) => r.done);
   const total = rowsToday.length;
   const done = doneRows.length;
@@ -110,61 +109,20 @@ export default function TodayView({ todos, onToggle, onToggleTime, onEdit, onDel
       {empty ? (
         <div className="empty-state">
           <CalendarX2 size={44} strokeWidth={1.4} />
-          <p>今天没有日程安排</p>
+          <p>还没有任何待办</p>
           <button className="btn-primary" onClick={() => onAdd()}>
             <Plus size={15} />
-            添加日程
+            添加待办
           </button>
         </div>
       ) : (
         <>
-          {rowsOverdue.length > 0 && (
-            <section className="section">
-              <h2 className="section-title danger-text">
-                已逾期 <span className="count-badge">{rowsOverdue.length}</span>
-              </h2>
-              <div className="list">
-                {rowsOverdue.map((r) => (
-                  <div key={`${r.todo.id}-${r.ts}`} className="todo-wrap">
-                    <span className="time-col overdue">{fmtTime(r.ts)}</span>
-                    <TodoItem
-                      todo={r.todo}
-                      onToggle={onToggle}
-                      onToggleTime={onToggleTime}
-                      onEdit={onEdit}
-                      onDelete={onDelete}
-                      occurrenceTs={r.ts}
-                    />
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {rowsToday.length > 0 && (
-            <section className="section">
-              <h2 className="section-title">今天安排</h2>
-              <div className="list timeline">
-                {rowsToday.map((r) => (
-                  <div key={`${r.todo.id}-${r.ts}`} className="todo-wrap">
-                    <span className="time-col">{fmtTime(r.ts)}</span>
-                    <TodoItem
-                      todo={r.todo}
-                      onToggle={onToggle}
-                      onToggleTime={onToggleTime}
-                      onEdit={onEdit}
-                      onDelete={onDelete}
-                      occurrenceTs={r.ts}
-                    />
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
           {noDate.length > 0 && (
             <section className="section">
-              <h2 className="section-title">未安排日期</h2>
+              <h2 className="section-title">
+                长期待办 <span className="count-badge">{noDate.length}</span>
+              </h2>
+              <p className="section-desc">没有时间要求，按自己的节奏慢慢完成</p>
               <div className="list">
                 {noDate.map((t) => (
                   <TodoItem
@@ -180,26 +138,76 @@ export default function TodayView({ todos, onToggle, onToggleTime, onEdit, onDel
             </section>
           )}
 
-          {doneRows.length > 0 && (
+          {(rowsOverdue.length > 0 || rowsToday.length > 0 || doneRows.length > 0) && (
             <section className="section">
-              <h2 className="section-title muted-text">
-                已完成 <span className="count-badge">{doneRows.length}</span>
-              </h2>
-              <div className="list">
-                {doneRows.map((r) => (
-                  <div key={`${r.todo.id}-${r.ts}`} className="todo-wrap">
-                    <span className="time-col muted">{fmtTime(r.ts)}</span>
-                    <TodoItem
-                      todo={r.todo}
-                      onToggle={onToggle}
-                      onToggleTime={onToggleTime}
-                      onEdit={onEdit}
-                      onDelete={onDelete}
-                      occurrenceTs={r.ts}
-                    />
+              <h2 className="section-title">日常待办</h2>
+
+              {rowsOverdue.length > 0 && (
+                <>
+                  <h3 className="sub-title danger-text">
+                    已逾期 <span className="count-badge">{rowsOverdue.length}</span>
+                  </h3>
+                  <div className="list">
+                    {rowsOverdue.map((r) => (
+                      <div key={`${r.todo.id}-${r.ts}`} className="todo-wrap">
+                        <span className="time-col overdue">{fmtTime(r.ts)}</span>
+                        <TodoItem
+                          todo={r.todo}
+                          onToggle={onToggle}
+                          onToggleTime={onToggleTime}
+                          onEdit={onEdit}
+                          onDelete={onDelete}
+                          occurrenceTs={r.ts}
+                        />
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </>
+              )}
+
+              {rowsToday.length > 0 && (
+                <>
+                  <h3 className="sub-title">今天安排</h3>
+                  <div className="list timeline">
+                    {rowsToday.map((r) => (
+                      <div key={`${r.todo.id}-${r.ts}`} className="todo-wrap">
+                        <span className="time-col">{fmtTime(r.ts)}</span>
+                        <TodoItem
+                          todo={r.todo}
+                          onToggle={onToggle}
+                          onToggleTime={onToggleTime}
+                          onEdit={onEdit}
+                          onDelete={onDelete}
+                          occurrenceTs={r.ts}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {doneRows.length > 0 && (
+                <>
+                  <h3 className="sub-title muted-text">
+                    已完成 <span className="count-badge">{doneRows.length}</span>
+                  </h3>
+                  <div className="list">
+                    {doneRows.map((r) => (
+                      <div key={`${r.todo.id}-${r.ts}`} className="todo-wrap">
+                        <span className="time-col muted">{fmtTime(r.ts)}</span>
+                        <TodoItem
+                          todo={r.todo}
+                          onToggle={onToggle}
+                          onToggleTime={onToggleTime}
+                          onEdit={onEdit}
+                          onDelete={onDelete}
+                          occurrenceTs={r.ts}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </section>
           )}
         </>
