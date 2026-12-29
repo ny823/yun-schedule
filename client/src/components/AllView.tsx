@@ -75,6 +75,9 @@ export default function AllView({ todos, onToggle, onToggleTime, onEdit, onDelet
     return result;
   }, [filteredTodos, tab]);
 
+  const nodateGroup = groups.find((g) => g.key === 'nodate');
+  const dayGroups = groups.filter((g) => g.key !== 'nodate');
+
   const counts = useMemo(() => {
     const occs = filteredTodos.flatMap((t) => occurrencesOf(t));
     const nodate = filteredTodos.filter((t) => !hasAnyOccurrence(t));
@@ -123,26 +126,61 @@ export default function AllView({ todos, onToggle, onToggleTime, onEdit, onDelet
           <p>{tab === 'done' ? '还没有已完成的待办' : '暂无待办，点击右下角按钮添加'}</p>
         </div>
       ) : (
-        groups.map((g) => (
-          <section className="section" key={g.key}>
-            <h2 className="section-title">
-              {g.label} <span className="count-badge">{g.rows.length}</span>
-            </h2>
-            <div className="list">
-              {g.rows.map((r) => (
-                <TodoItem
-                  key={`${g.key}-${r.todo.id}-${r.ts}`}
-                  todo={r.todo}
-                  onToggle={onToggle}
-                  onToggleTime={onToggleTime}
-                  onEdit={onEdit}
-                  onDelete={onDelete}
-                  occurrenceTs={r.ts || undefined}
-                />
-              ))}
+        <>
+          <div className="todo-panel panel-long all-panel">
+            <div className="panel-head">
+              <h2 className="panel-title">
+                长期待办 <span className="count-badge">{nodateGroup?.rows.length ?? 0}</span>
+              </h2>
             </div>
-          </section>
-        ))
+            {nodateGroup ? (
+              <div className="list">
+                {nodateGroup.rows.map((r) => (
+                  <TodoItem
+                    key={r.todo.id}
+                    todo={r.todo}
+                    onToggle={onToggle}
+                    onToggleTime={onToggleTime}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="empty-mini">暂无长期待办</p>
+            )}
+          </div>
+
+          <div className="todo-panel panel-daily all-panel">
+            <div className="panel-head">
+              <h2 className="panel-title">日常待办</h2>
+            </div>
+            {dayGroups.length === 0 ? (
+              <p className="empty-mini">暂无日常待办</p>
+            ) : (
+              dayGroups.map((g) => (
+                <div key={g.key}>
+                  <h3 className="sub-title">
+                    {g.label} <span className="count-badge">{g.rows.length}</span>
+                  </h3>
+                  <div className="list">
+                    {g.rows.map((r) => (
+                      <TodoItem
+                        key={`${g.key}-${r.todo.id}-${r.ts}`}
+                        todo={r.todo}
+                        onToggle={onToggle}
+                        onToggleTime={onToggleTime}
+                        onEdit={onEdit}
+                        onDelete={onDelete}
+                        occurrenceTs={r.ts || undefined}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </>
       )}
     </div>
   );
