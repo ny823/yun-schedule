@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Todo } from '../types';
-import { dateLabel, monthTitle, startOfDay, WEEKDAYS } from '../time';
+import { dateLabel, monthTitle, startOfDay } from '../time';
 import { occurrencesOf } from '../occurrences';
 import TodoItem from './TodoItem';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
@@ -80,8 +80,11 @@ export default function CalendarView({ todos, onToggle, onToggleTime, onEdit, on
       </div>
 
       <div className="cal-grid">
-        {WEEKDAYS.map((w) => (
-          <div key={w} className="cal-weekday">
+        {['一', '二', '三', '四', '五', '六', '日'].map((w, i) => (
+          <div
+            key={w}
+            className={`cal-weekday ${i === 4 ? 'wk-sat' : ''} ${i === 5 ? 'wk-sun' : ''}`}
+          >
             {w}
           </div>
         ))}
@@ -91,6 +94,7 @@ export default function CalendarView({ todos, onToggle, onToggleTime, onEdit, on
           const inMonth = d.getMonth() === cursor.m;
           const isToday = ts === todayStart;
           const isSelected = ts === selected;
+          const dow = d.getDay();
           const occs = dayTodos.flatMap((t) => occurrencesOf(t).filter((o) => startOfDay(o.ts) === ts));
           const hasActive = occs.some((o) => !o.done);
           const allDone = occs.length > 0 && occs.every((o) => o.done);
@@ -99,6 +103,8 @@ export default function CalendarView({ todos, onToggle, onToggleTime, onEdit, on
             inMonth ? '' : 'other-month',
             isToday ? 'today' : '',
             isSelected ? 'selected' : '',
+            dow === 6 ? 'weekend-sat' : '',
+            dow === 0 ? 'weekend-sun' : '',
           ]
             .filter(Boolean)
             .join(' ');

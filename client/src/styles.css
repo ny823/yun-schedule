@@ -495,13 +495,28 @@ a {
   margin: 0;
   font-size: 17px;
   font-weight: 600;
+  position: relative;
+  padding-left: 12px;
+}
+
+.cal-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
 }
 
 .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 4px;
-  background: var(--card);
+  background: linear-gradient(180deg, var(--card) 0%, var(--card) 78%, var(--accent-soft) 130%);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
   padding: 10px;
   box-shadow: var(--shadow);
@@ -511,8 +526,20 @@ a {
 .cal-weekday {
   text-align: center;
   font-size: 12px;
+  font-weight: 600;
   color: var(--muted);
   padding: 4px 0;
+  background: var(--soft);
+  border-radius: 8px;
+  margin-bottom: 2px;
+}
+
+.cal-weekday.wk-sat {
+  color: var(--accent);
+}
+
+.cal-weekday.wk-sun {
+  color: #e5484d;
 }
 
 .cal-cell {
@@ -530,23 +557,48 @@ a {
   color: var(--faint-2);
 }
 
-.cal-cell.today .cal-daynum {
+.cal-cell.weekend-sat .cal-daynum {
   color: var(--accent);
+}
+
+.cal-cell.weekend-sun .cal-daynum {
+  color: #e5484d;
+}
+
+.cal-cell.other-month.weekend-sat .cal-daynum,
+.cal-cell.other-month.weekend-sun .cal-daynum {
+  color: var(--faint-2);
+}
+
+.cal-cell.today .cal-daynum {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff !important;
   font-weight: 700;
 }
 
 .cal-cell.selected {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
   color: #fff;
 }
 
 .cal-cell.selected .cal-daynum {
-  color: #fff;
+  color: #fff !important;
   font-weight: 600;
+  background: transparent;
+}
+
+.cal-cell.today.selected .cal-daynum {
+  background: rgba(255, 255, 255, 0.3);
 }
 
 .cal-cell.selected .dot {
-  background: var(--card);
+  background: #fff;
 }
 
 .cal-daynum {
